@@ -27,7 +27,7 @@ jobs:
       - name: Extraer proyecto web
         run: |
           mkdir web_app
-          unzip -q "strike-temuliano (1).zip" -d web_app
+          unzip -q "redlinestrike_.zip" -d web_app
 
       - name: Instalar dependencias, compilar web y crear APK
         working-directory: ./web_app
@@ -45,7 +45,7 @@ jobs:
           # Instalar Capacitor y crear configuración en JSON
           npm install @capacitor/core @capacitor/cli @capacitor/android --legacy-peer-deps
           rm -rf android capacitor.config.*
-          echo "{\"appId\": \"com.blood.striketemuliano\", \"appName\": \"Strike Temuliano\", \"webDir\": \"$WEB_DIR\"}" > capacitor.config.json
+          echo "{\"appId\": \"com.redline.strikefps\", \"appName\": \"Redline Strike\", \"webDir\": \"$WEB_DIR\"}" > capacitor.config.json
 
           # Generar proyecto Android y compilar APK
           npx cap add android
