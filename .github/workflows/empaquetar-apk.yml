@@ -1,0 +1,62 @@
+name: Compilar Web a APK con Capacitor
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "main", "master" ]
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Configurar Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Extraer proyecto web
+        run: |
+          mkdir web_app
+          unzip -q "strike-temuliano (1).zip" -d web_app
+
+      - name: Instalar dependencias, compilar web y crear APK
+        working-directory: ./web_app
+        run: |
+          # Instalar dependencias y compilar la web
+          npm install --legacy-peer-deps
+          npm run build
+
+          # Detectar automáticamente si se creó 'dist' o 'build'
+          WEB_DIR="dist"
+          if [ ! -d "dist" ] && [ -d "build" ]; then
+            WEB_DIR="build"
+          fi
+
+          # Instalar Capacitor y crear configuración en JSON
+          npm install @capacitor/core @capacitor/cli @capacitor/android --legacy-peer-deps
+          rm -rf android capacitor.config.*
+          echo "{\"appId\": \"com.blood.striketemuliano\", \"appName\": \"Strike Temuliano\", \"webDir\": \"$WEB_DIR\"}" > capacitor.config.json
+
+          # Generar proyecto Android y compilar APK
+          npx cap add android
+          npx cap sync android
+
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Subir APK listo para instalar
+        uses: actions/upload-artifact@v4
+        with:
+          name: APK-Listo
+          path: web_app/android/app/build/outputs/apk/debug/app-debug.apk
